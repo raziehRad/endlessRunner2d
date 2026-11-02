@@ -47,6 +47,10 @@ MonoBehaviour:
     m_Key: Ad reward
     m_Metadata:
       m_Items: []
+  - m_Id: 129326858218110976
+    m_Key: Choose Character
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

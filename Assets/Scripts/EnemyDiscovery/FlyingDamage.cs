@@ -6,6 +6,7 @@ using UnityEngine;
 public class FlyingDamage : Enemy
 {
     private float currentHealth;
+    [SerializeField] private ParticleSystem _deathFX;
     private void OnEnable()
     {
         currentHealth = Data.health;
@@ -18,11 +19,31 @@ public class FlyingDamage : Enemy
 
     public override void TakeDamage(int damage)
     {
+        if (currentHealth <= 0)
+            return;
+
         currentHealth -= damage;
-        // Award score and deactivate the enemy when its health reaches zero.
-        if (currentHealth<=0)
+
+        if (currentHealth <= 0)
         {
             GameEvents.OnScoreChanged?.Invoke(Data.score);
+
+            // Spawn death effect independently from the enemy
+            ParticleSystem deathEffect = Instantiate(
+                _deathFX,
+                transform.position,
+                Quaternion.identity
+            );
+
+            deathEffect.Play();
+
+            // Destroy the effect after its particles finish
+            var main = deathEffect.main;
+            Destroy(
+                deathEffect.gameObject,
+                main.duration + main.startLifetime.constantMax
+            );
+
             currentHealth = Data.health;
             gameObject.SetActive(false);
         }

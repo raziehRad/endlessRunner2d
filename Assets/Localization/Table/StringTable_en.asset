@@ -50,6 +50,10 @@ MonoBehaviour:
     m_Localized: Health
     m_Metadata:
       m_Items: []
+  - m_Id: 129326858218110976
+    m_Localized: Choose Character
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

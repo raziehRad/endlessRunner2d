@@ -7,7 +7,7 @@ public static class SaveManager
 
     public static void SaveHighScore(int score)
     {
-        SaveData data = new SaveData();
+        SaveData data = Load();
         data.highScore = score;
         Save(data);
     }
@@ -17,40 +17,32 @@ public static class SaveManager
         string json = JsonUtility.ToJson(data, true);
         File.WriteAllText(savePath, json);
     }
+    private static SaveData Load()
+    {
+        if (!File.Exists(savePath))
+            return new SaveData();
+
+        string json = File.ReadAllText(savePath);
+        return JsonUtility.FromJson<SaveData>(json) ?? new SaveData();
+    }
     // Load the player's high score from the save file
     public static int LoadHighScore()
     {
-        if (File.Exists(savePath))
-        {
-            string json = File.ReadAllText(savePath);
-            SaveData data = JsonUtility.FromJson<SaveData>(json);
-            return data.highScore;
-        }
-        else
-        {
-            return 0;
-        }
+        return Load().highScore;
     }
 
     public static void SaveCharacter(int currentIndex)
     {
-        SaveData data = new SaveData();
+        SaveData data = Load();
         data.characterIndex = currentIndex;
-
         Save(data);
+
+        Debug.Log(currentIndex + " index character saved");
     }
+
     // Load the selected character from the save file
     public static int LoadCharacter()
     {
-        if (File.Exists(savePath))
-        {
-            string json = File.ReadAllText(savePath);
-            SaveData data = JsonUtility.FromJson<SaveData>(json);
-            return data.characterIndex;
-        }
-        else
-        {
-            return 0;
-        }
+        return Load().characterIndex;
     }
 }

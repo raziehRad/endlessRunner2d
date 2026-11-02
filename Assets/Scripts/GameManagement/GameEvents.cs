@@ -28,4 +28,5 @@
         public static Action<int> OnSpeedAddCoin;
         public static Func<IReadOnlyList<CharacterData>> OnGetCharacter;
         public static Action OnStartGame;
+        public static Action OnDamageEffect;
     }

@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: audio
   m_GUID: 18f2edf8dd4be7146a484e84e469eb0a
   m_SerializeEntries:
+  - m_GUID: 2b5fdd5c73c0322468ac0445ae220df1
+    m_Address: Assets/Audio/maksymmalko-funny-cartoon-music-532611.mp3
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b6f9605f140fa9469fb3487ad4d07d7
     m_Address: Assets/Audio/mixkit-unlock-game-notification-253.wav
     m_ReadOnly: 0
@@ -32,6 +37,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dbe391ab07359d143a91b2e51fb64b34
     m_Address: Assets/Audio/76376__deleted_user_877451__game_over.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e4c62bc8d59131b4388527d1eea3929a
+    m_Address: Assets/Audio/freesound_community-22-caliber-with-ricochet-39679.mp3
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

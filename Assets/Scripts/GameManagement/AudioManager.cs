@@ -15,7 +15,9 @@
         [SerializeField] private AssetReferenceT<AudioClip> _coinClip;
         [SerializeField] private AssetReferenceT<AudioClip> _pickupClip;
         [SerializeField] private AssetReferenceT<AudioClip> _gameoveClip;
-
+        [SerializeField] private AssetReferenceT<AudioClip> _gunClip;
+        [SerializeField] private AudioSource _musicSource;
+        [SerializeField] private AssetReferenceT<AudioClip> _backgroundMusic;
         private AudioSource _audioSource;
 
         // Keeps already loaded clips in memory for quick playback.
@@ -38,6 +40,8 @@
             LoadClip(_coinClip);
             LoadClip(_pickupClip);
             LoadClip(_gameoveClip);
+            LoadClip(_gunClip);
+            LoadClip(_backgroundMusic);
         }
 
         private void LoadClip(AssetReferenceT<AudioClip> reference)
@@ -73,7 +77,19 @@
                 Debug.LogWarning($"Audio is not loaded yet: {reference.RuntimeKey}");
             }
         }
+        public void PlayMusic()
+        {
+            if (_loadedClips.TryGetValue(_backgroundMusic, out AudioClip clip))
+            {
+                _musicSource.clip = clip;
+                _musicSource.Play();
+            }
+        }
 
+        public void StopMusic()
+        {
+            _musicSource.Stop();
+        }
         // Provides a single entry point for playing different game sounds.
         public void Play(SoundType sound)
         {
@@ -82,7 +98,9 @@
                 case SoundType.Jump:
                     PlaySound(_jumpClip);
                     break;
-
+                case SoundType.gun:
+                    PlaySound(_gunClip);
+                    break;
                 case SoundType.Coin:
                     PlaySound(_coinClip);
                     break;
@@ -102,5 +120,5 @@
         Jump,
         Coin,
         Pickup,
-        GameOver
+        GameOver,gun
     }

@@ -244,6 +244,8 @@ GameObject:
   - component: {fileID: 1090813120134117427}
   - component: {fileID: 1931920830643416024}
   - component: {fileID: 7628281747985352893}
+  - component: {fileID: 4910156425436433650}
+  - component: {fileID: 1331084156175638732}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -423,13 +425,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd1eb509fd696d049b20322506797219, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _movement: {fileID: 8344180583369669946}
-  health: {fileID: 1220162050843844760}
-  boost: {fileID: 2323711903038200060}
-  _stateMachine: {fileID: 1939821934663377760}
-  score: {fileID: 1931920830643416024}
-  playerCharacter: {fileID: 7628281747985352893}
-  weapon: {fileID: 7421060827590564074}
 --- !u!114 &2323711903038200060
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -442,9 +437,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c242d87f2a5e426db188d4545e00f259, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  boostDuration: 3
-  ground: {fileID: 0}
   shieldObject: {fileID: 5911397200549213979}
+  weapon: {fileID: 0}
 --- !u!114 &1220162050843844760
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -472,6 +466,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   jumpForce: 9.5
   wings: {fileID: 8345975521851604176}
+  flyingSpeed: 4
 --- !u!114 &1939821934663377760
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -484,8 +479,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d90777c98f2d4adeb1cb1512e3be6256, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _movement: {fileID: 8344180583369669946}
-  _boost: {fileID: 2323711903038200060}
   _dieFX: {fileID: 3515864907820408960, guid: ca86f94a4f7d8c34ba2f26096ea33daf, type: 3}
 --- !u!114 &1090813120134117427
 MonoBehaviour:
@@ -500,6 +493,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _coinFX: {fileID: 930267138264971446, guid: b6d02ab6bdca5604fbf7a408cf03071e, type: 3}
+  _floatingScorePrefab: {fileID: 0}
+  _canvas: {fileID: 0}
 --- !u!114 &1931920830643416024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -526,11 +521,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9a34e7974784852a75b42e6a393e688, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _spriteRenderer: {fileID: 7496550891673900392}
-  animator: {fileID: 9170310585345600661}
   characters:
   - {fileID: 11400000, guid: 1536f0b592c422446a274cceb079aff7, type: 2}
   - {fileID: 11400000, guid: 2f3245fe2f7ecf84195225cd1e5e8a64, type: 2}
+--- !u!114 &4910156425436433650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295272716603737742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c9a0ceb40c419b9bf18671ac683df7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1331084156175638732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295272716603737742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d753fe0953cf420fa14d69260830f41f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _spriteRenderer: {fileID: 7496550891673900392}
+  _damageColor: {r: 1, g: 0, b: 0, a: 1}
+  _flashDuration: 0.15
 --- !u!1 &7918026512232203432
 GameObject:
   m_ObjectHideFlags: 0

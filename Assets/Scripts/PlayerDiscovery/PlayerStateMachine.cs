@@ -53,6 +53,7 @@ using UnityEngine.SceneManagement;
         
         private void GameOverAction()
         {
+            AudioManager.instance.StopMusic();
             AudioManager.instance.Play(SoundType.GameOver);
             _animator.CrossFade("Die",0.5f);
             Instantiate(_dieFX, transform.position, quaternion.identity);

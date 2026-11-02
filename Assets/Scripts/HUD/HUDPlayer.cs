@@ -11,17 +11,36 @@
         [SerializeField] protected TextMeshProUGUI _playerItemtxt;
         [SerializeField] protected TextMeshProUGUI _bonesTXT;
         private HUDAnimation _HUDAnimate;
+        private Tween _healthTween;
         private void Awake()
         {
             _HUDAnimate = GetComponent<HUDAnimation>();
         }
-
-        public void SetPlayerHealth(int damage)
+        private void OnDisable()
         {
-          //  _playerHealth = damage;
-            //_playerHealthtxt.text = _playerHealth.ToString();
-            _playerHealthtxt.text = damage.ToString();
-            _HUDAnimate.ScaleBounce(_playerHealthtxt.transform);
+            _healthTween?.Kill();
+        }
+        public void SetPlayerHealth(int health)
+        {
+            _healthTween?.Kill();
+
+            int currentDisplayedHealth = int.TryParse(
+                _playerHealthtxt.text,
+                out int current
+            ) ? current : health;
+
+            _healthTween = DOTween.To(
+                () => currentDisplayedHealth,
+                value =>
+                {
+                    currentDisplayedHealth = value;
+                    _playerHealthtxt.text = value.ToString();
+                },
+                health,
+                0.4f
+            ).SetEase(Ease.OutQuad);
+
+          //  _HUDAnimate.ScaleBounce(_playerHealthtxt.transform);
         }
         public void SpeedTxt(float speed)
         {

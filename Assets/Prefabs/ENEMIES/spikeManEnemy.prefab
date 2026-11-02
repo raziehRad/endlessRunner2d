@@ -105,7 +105,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   data: {fileID: 11400000, guid: 32715845b16616c4b922775c8591370e, type: 2}
-  _animator: {fileID: 6596907998452215203}
 --- !u!50 &5363055487111551075
 Rigidbody2D:
   serializedVersion: 5
@@ -167,8 +166,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.08}
-  m_Size: {x: 1, y: 2}
+  m_Offset: {x: 0, y: -0.06435549}
+  m_Size: {x: 1, y: 1.7653317}
   m_Direction: 0
 --- !u!70 &6471970437434538187
 CapsuleCollider2D:

@@ -1,4 +1,5 @@
-﻿using DefaultNamespace;
+﻿using System.Collections;
+using DefaultNamespace;
 using UnityEngine;
 
     public class PlayerMovement : MonoBehaviour
@@ -11,7 +12,11 @@ using UnityEngine;
         private Animator _animator;
         private PlayerStateMachine _playerStateMachine;
         
+        private Coroutine _flyingRoutine;
+        private float _originalY;
         private float normalGravity;
+
+        [SerializeField] private float flyingSpeed = 4f;
         private bool isFlying;
         private static readonly int JumpHash =
             Animator.StringToHash("_jump");
@@ -46,18 +51,69 @@ using UnityEngine;
         // Enable or disable the player's flying mode
         public void SetFlyingMode( bool enable,int flyingHeight )
         {
-            isFlying = enable;
-            _animator.SetBool(FlyingHash,enable);
-            wings.SetActive(enable);
+            if (_flyingRoutine != null)
+            {
+                StopCoroutine(_flyingRoutine);
+                _flyingRoutine = null;
+            }
             if (enable)
             {
-                rb.gravityScale = 0;
+                _originalY = rb.position.y;
+
+                isFlying = true;
+                _animator.SetBool(FlyingHash, true);
+                wings.SetActive(true);
+
+                rb.gravityScale = 0f;
                 rb.linearVelocity = Vector2.zero;
-                var pos = transform.position;
-                pos.y = flyingHeight;
-                transform.position = pos;
+
+                float targetY = _originalY + flyingHeight;
+                _flyingRoutine = StartCoroutine(MoveToHeight(targetY));
             }
-            else rb.gravityScale = normalGravity;
+            else
+            {
+                isFlying = false;
+                _animator.SetBool(FlyingHash, false);
+                wings.SetActive(false);
+                rb.gravityScale = normalGravity;
+                _flyingRoutine = null;
+               // _flyingRoutine = StartCoroutine(ReturnToGround());
+            }
+        }
+        private IEnumerator MoveToHeight(float targetY)
+        {
+            while (Mathf.Abs(rb.position.y - targetY) > 0.05f)
+            {
+                float newY = Mathf.MoveTowards(
+                    rb.position.y,
+                    targetY,
+                    flyingSpeed * Time.fixedDeltaTime
+                );
+
+                rb.MovePosition(new Vector2(rb.position.x, newY));
+
+                yield return new WaitForFixedUpdate();
+            }
+
+            _flyingRoutine = null;
+        }
+        private IEnumerator ReturnToGround()
+        {
+            while (Mathf.Abs(rb.position.y - _originalY) > 0.05f)
+            {
+                float newY = Mathf.MoveTowards(
+                    rb.position.y,
+                    _originalY,
+                    flyingSpeed * Time.fixedDeltaTime
+                );
+
+                rb.MovePosition(new Vector2(rb.position.x, newY));
+
+                yield return new WaitForFixedUpdate();
+            }
+
+            rb.gravityScale = normalGravity;
+            _flyingRoutine = null;
         }
         private void OnCollisionEnter2D(Collision2D other)
         {

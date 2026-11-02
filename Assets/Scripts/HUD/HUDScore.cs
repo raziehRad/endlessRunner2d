@@ -1,4 +1,5 @@
 ﻿
+    using DG.Tweening;
     using TMPro;
     using UnityEngine;
 
@@ -9,17 +10,41 @@
       
         private int _playerScore;
         private HUDAnimation _HUDAnimate;
+        private Tween _scoreTween;
         private void Awake()
         {
             _HUDAnimate = GetComponent<HUDAnimation>();
         }
-        public void SetPlayerScore(int score)
+        private void OnDisable()
+        {
+            _scoreTween?.Kill();
+        }
+    /*    public void SetPlayerScore(int score)
         {
             AddScore(score);
             _playerScoretxt.text = _playerScore.ToString();
             CheckPrize(_playerScore);
-        }
+        }*/
+        public void SetPlayerScore(int score)
+        {
+            int previousScore = _playerScore;
 
+            AddScore(score);
+
+            _scoreTween?.Kill();
+
+            _scoreTween = DOTween.To(
+                () => previousScore,
+                value =>
+                {
+                    _playerScoretxt.text = value.ToString();
+                },
+                _playerScore,
+                0.5f
+            ).SetEase(Ease.OutQuad);
+
+            CheckPrize(_playerScore);
+        }
         public void SetScore(int amount)
         {
             _playerScore = amount;

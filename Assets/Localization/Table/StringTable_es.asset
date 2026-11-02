@@ -50,6 +50,10 @@ MonoBehaviour:
     m_Localized: Salud
     m_Metadata:
       m_Items: []
+  - m_Id: 129326858218110976
+    m_Localized: Elige un personaje
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

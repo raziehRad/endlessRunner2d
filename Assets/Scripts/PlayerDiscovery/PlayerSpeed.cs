@@ -31,11 +31,17 @@ using UnityEngine;
         {
             coinCount += amount;
 
-            int maxLevel = Mathf.FloorToInt((maxSpeed - baseSpeed) / speedPerLevel);
-            speedLevel = Mathf.Min(coinCount / coinsPerLevel, maxLevel);
+            int maxLevel = Mathf.FloorToInt(
+                (maxSpeed - baseSpeed) / speedPerLevel
+            );
+
+            speedLevel = Mathf.Min(
+                coinCount / coinsPerLevel,
+                maxLevel
+            );
+
             UpdateSpeed();
         }
-
         private void HitEnemy()
         {
             speedLevel = Mathf.Max(0, speedLevel - 1);
@@ -43,8 +49,7 @@ using UnityEngine;
 
             UpdateSpeed();
         }
-
-        private void UpdateSpeed()
+   private void UpdateSpeed()
         {
             float speed = baseSpeed + speedLevel * speedPerLevel;
             speed = Mathf.Clamp(speed, minSpeed, maxSpeed);

@@ -19,8 +19,10 @@ public class ShotGun : Weapon
     {
         var bullet = Instantiate(_bolletPrefab, _instancePosition.position, Quaternion.identity, transform);
         bullet.GetComponent<Bullet>().SetDamage(Damage);
+        bullet.transform.rotation=Quaternion.Euler(0,0,90f);
         Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
         rb.linearVelocity = Vector2.right * speed;
+        AudioManager.instance.Play(SoundType.gun);
     }
 
     public override void TakeDamage(IDamageable target)

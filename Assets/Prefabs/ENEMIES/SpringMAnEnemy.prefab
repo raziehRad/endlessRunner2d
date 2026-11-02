@@ -105,7 +105,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   data: {fileID: 11400000, guid: 7a1eb4b01779a7a4093777cdf315bb5b, type: 2}
-  _animator: {fileID: 1113190790704598854}
+  _deathFX: {fileID: 4655052467613952359, guid: 96d48813ffb9b8a40b69ab688574ccbf, type: 3}
 --- !u!50 &4593935299090601002
 Rigidbody2D:
   serializedVersion: 5
@@ -167,8 +167,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.44}
-  m_Size: {x: 1.9, y: 2.37}
+  m_Offset: {x: 0.016680777, y: 0.20499998}
+  m_Size: {x: 1.1136197, y: 1.9}
   m_Direction: 0
 --- !u!70 &-5316343852969186343
 CapsuleCollider2D:

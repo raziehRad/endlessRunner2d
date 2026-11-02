@@ -22,6 +22,7 @@ using UnityEngine;
             if (isShieldOn) return;
             
             currentHealth -= damage;
+            GameEvents.OnDamageEffect?.Invoke();
             GameEvents.OnHitEnemy?.Invoke();
             GameEvents.OnHealthChanged?.Invoke(currentHealth);
             GameEvents.OnCoinChanged?.Invoke(currentHealth);
