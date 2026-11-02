@@ -30,8 +30,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99f4cbbffb55c91459500871a2f572dd
+    m_Address: Assets/Audio/u_68csiaifb5-bulletimpact3-442719.mp3
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5e086725ebc45646a63bef0422d534f
     m_Address: Assets/Audio/350900__cabled_mess__jump_c_07.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d3051ccda27b1664ba94b1500cd84993
+    m_Address: Assets/Audio/prmodrai-damage-blowhole-402072.mp3
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

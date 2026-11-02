@@ -43,7 +43,7 @@ public class FlyingDamage : Enemy
                 deathEffect.gameObject,
                 main.duration + main.startLifetime.constantMax
             );
-
+            AudioManager.instance.Play(SoundType.enemyDie);
             currentHealth = Data.health;
             gameObject.SetActive(false);
         }

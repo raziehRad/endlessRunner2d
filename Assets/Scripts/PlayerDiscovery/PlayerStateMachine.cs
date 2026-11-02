@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 // Manages the player's states and state transitions
     public class PlayerStateMachine : MonoBehaviour
     {
-        [SerializeField] private GameObject _dieFX;
+        [SerializeField] private ParticleSystem _dieFX;
+        [SerializeField] private SpriteRenderer _playerSprite;
         public PlayerState currenctState { get; private set; }
         private Animator _animator;
         private PlayerMovement _movement;
@@ -56,12 +57,20 @@ using UnityEngine.SceneManagement;
             AudioManager.instance.StopMusic();
             AudioManager.instance.Play(SoundType.GameOver);
             _animator.CrossFade("Die",0.5f);
-            Instantiate(_dieFX, transform.position, quaternion.identity);
-            Invoke("ReLoad",0.2f);
+            var deathEffect=  Instantiate(_dieFX, transform.position, quaternion.identity);
+            deathEffect.Play();
+            var main = deathEffect.main;
+            Destroy(
+                deathEffect.gameObject,
+                main.duration + main.startLifetime.constantMax
+            );
+            _playerSprite.enabled = false;
+            Invoke("ReLoad",main.duration + main.startLifetime.constantMax);
         }
         
         private void ReLoad()
         {
+            _playerSprite.enabled = true;
             SceneManager.LoadScene(0);
         }
     }

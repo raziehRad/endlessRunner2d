@@ -22,6 +22,7 @@ using UnityEngine;
             if (isShieldOn) return;
             
             currentHealth -= damage;
+            AudioManager.instance.Play(SoundType.PlayerDamage);
             GameEvents.OnDamageEffect?.Invoke();
             GameEvents.OnHitEnemy?.Invoke();
             GameEvents.OnHealthChanged?.Invoke(currentHealth);

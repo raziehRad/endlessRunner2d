@@ -16,10 +16,17 @@
         [SerializeField] private AssetReferenceT<AudioClip> _pickupClip;
         [SerializeField] private AssetReferenceT<AudioClip> _gameoveClip;
         [SerializeField] private AssetReferenceT<AudioClip> _gunClip;
+        [SerializeField] private AssetReferenceT<AudioClip> _enemyDieClip;
+        [SerializeField] private AssetReferenceT<AudioClip> _PlayerDamageClip;
         [SerializeField] private AudioSource _musicSource;
         [SerializeField] private AssetReferenceT<AudioClip> _backgroundMusic;
         private AudioSource _audioSource;
 
+        private const string MusicMuteKey = "MusicMuted";
+        private const string SFXMuteKey = "SFXMuted";
+
+        private bool _isMusicMuted;
+        private bool _isSFXMuted;
         // Keeps already loaded clips in memory for quick playback.
         private readonly Dictionary<AssetReferenceT<AudioClip>, AudioClip> _loadedClips = new();
         private void Awake()
@@ -32,6 +39,11 @@
 
             instance = this;
             _audioSource = GetComponent<AudioSource>();
+            _isMusicMuted = PlayerPrefs.GetInt(MusicMuteKey, 0) == 1;
+            _isSFXMuted = PlayerPrefs.GetInt(SFXMuteKey, 0) == 1;
+
+            _musicSource.mute = _isMusicMuted;
+            _audioSource.mute = _isSFXMuted;
         }
         private void Start()
         {
@@ -42,8 +54,29 @@
             LoadClip(_gameoveClip);
             LoadClip(_gunClip);
             LoadClip(_backgroundMusic);
+            LoadClip(_enemyDieClip);
+            LoadClip(_PlayerDamageClip);
+        }
+        public void SetMusicMute(bool isMuted)
+        {
+            _isMusicMuted = isMuted;
+            _musicSource.mute = isMuted;
+
+            PlayerPrefs.SetInt(MusicMuteKey, isMuted ? 1 : 0);
+            PlayerPrefs.Save();
         }
 
+        public void SetSFXMute(bool isMuted)
+        {
+            _isSFXMuted = isMuted;
+            _audioSource.mute = isMuted;
+
+            PlayerPrefs.SetInt(SFXMuteKey, isMuted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        public bool IsMusicMuted => _isMusicMuted;
+        public bool IsSFXMuted => _isSFXMuted;
         private void LoadClip(AssetReferenceT<AudioClip> reference)
         {
             if (reference == null || !reference.RuntimeKeyIsValid())
@@ -112,6 +145,12 @@
                 case SoundType.GameOver:
                     PlaySound(_gameoveClip);
                     break;
+                case SoundType.enemyDie:
+                    PlaySound(_enemyDieClip);
+                    break;
+                case SoundType.PlayerDamage:
+                    PlaySound(_PlayerDamageClip);
+                    break;
             }
         }
     }
@@ -120,5 +159,5 @@
         Jump,
         Coin,
         Pickup,
-        GameOver,gun
+        GameOver,gun,enemyDie,PlayerDamage
     }
