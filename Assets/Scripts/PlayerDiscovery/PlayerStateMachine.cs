@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
         public PlayerState currenctState { get; private set; }
         private Animator _animator;
         private PlayerMovement _movement;
+        private bool gameOver;
         private void Awake()
         {
             _movement = GetComponent<PlayerMovement>();
@@ -32,6 +33,9 @@ using UnityEngine.SceneManagement;
 // Change the player's current state and execute its behavior
         public void ChangeState(PlayerState newState)
         {
+            if (gameOver || HUDGameMenu.State != HUDGameMenu.RunState.Running)
+                return;
+
             currenctState = newState;
             switch (newState)
             {
@@ -49,28 +53,40 @@ using UnityEngine.SceneManagement;
 
         public void Tick()
         {
-            ChangeState(transform.position.y < -9 ? PlayerState.Fall : currenctState);
+            if (transform.position.y < -9)
+                ChangeState(PlayerState.Fall);
         }
         
         private void GameOverAction()
         {
-            AudioManager.instance.StopMusic();
-            AudioManager.instance.Play(SoundType.GameOver);
-            _animator.CrossFade("Die",0.5f);
-            var deathEffect=  Instantiate(_dieFX, transform.position, quaternion.identity);
-            deathEffect.Play();
-            var main = deathEffect.main;
-            Destroy(
-                deathEffect.gameObject,
-                main.duration + main.startLifetime.constantMax
-            );
-            _playerSprite.enabled = false;
-            Invoke("ReLoad",main.duration + main.startLifetime.constantMax);
+            if (gameOver || !HUDGameMenu.BeginGameOver())
+                return;
+
+            gameOver = true;
+            GetComponent<PlayerBoost>()?.ResetBoosts();
+            if (TryGetComponent(out Rigidbody2D body))
+                body.simulated = false;
+            AudioManager.instance?.StopMusic();
+            AudioManager.instance?.Play(SoundType.GameOver);
+            if (_animator != null)
+                _animator.CrossFade("Die", 0.5f);
+            float delay = 0.5f;
+            if (_dieFX != null)
+            {
+                var deathEffect = Instantiate(_dieFX, transform.position, quaternion.identity);
+                deathEffect.Play();
+                var main = deathEffect.main;
+                delay = main.duration + main.startLifetime.constantMax;
+                Destroy(deathEffect.gameObject, delay);
+            }
+
+            if (_playerSprite != null)
+                _playerSprite.enabled = false;
+            Invoke(nameof(ReLoad), delay);
         }
         
         private void ReLoad()
         {
-            _playerSprite.enabled = true;
             SceneManager.LoadScene(0);
         }
     }

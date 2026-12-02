@@ -8,19 +8,57 @@ public class FloatingScore : MonoBehaviour
     [SerializeField] private float _moveDistance = 80f;
     [SerializeField] private float _duration = 0.8f;
 
-    public void Show(int score)
+    private Sequence animation;
+    private float initialAlpha;
+    private bool capturedAlpha;
+
+    public void Show(int score) => Show(score, null);
+
+    internal void Show(int score, System.Action<FloatingScore> complete)
     {
+        if (_scoreText == null)
+        {
+            if (complete != null)
+                complete(this);
+            else
+                Destroy(gameObject);
+            return;
+        }
+
+        animation?.Kill();
+        if (!capturedAlpha)
+        {
+            initialAlpha = _scoreText.alpha;
+            capturedAlpha = true;
+        }
+
+        _scoreText.alpha = initialAlpha;
         _scoreText.text = $"+{score}";
+        var rect = (RectTransform)transform;
 
-        RectTransform rect = GetComponent<RectTransform>();
+        animation = DOTween.Sequence().SetLink(gameObject);
+        animation.Append(rect.DOAnchorPosY(rect.anchoredPosition.y + _moveDistance, _duration));
+        var label = _scoreText;
+        float alpha = initialAlpha;
+        animation.Join(DOTween.To(() => alpha, value =>
+        {
+            alpha = value;
+            if (label != null)
+                label.alpha = value;
+        }, 0f, _duration));
+        animation.OnComplete(() =>
+        {
+            animation = null;
+            if (complete != null)
+                complete(this);
+            else
+                Destroy(gameObject);
+        });
+    }
 
-        Sequence sequence = DOTween.Sequence();
-
-        sequence.Append(rect.DOAnchorPosY(
-            rect.anchoredPosition.y + _moveDistance, _duration));
-
-        sequence.Join(_scoreText.DOFade(0f, _duration));
-
-        sequence.OnComplete(() => Destroy(gameObject));
+    private void OnDisable()
+    {
+        animation?.Kill();
+        animation = null;
     }
 }

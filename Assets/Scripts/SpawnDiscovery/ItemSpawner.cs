@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -24,55 +23,13 @@ using Random = UnityEngine.Random;
             GameEvents.OnReleaseItem -= ReleaseItem;
         }
 
-        public void Start()
-        {
-            _spawner = GetComponent<GroundSpawner>();
-        } 
-        // Spawn items and enemies on the given ground segment
-        public void SpawnItem(GameObject ground, bool safeSpawn)
-        {
-            TrySpawn(ground, itemPool, ItemType.Item);
+        private void Awake() => _spawner = GetComponent<GroundSpawner>();
 
-            if (!safeSpawn)
-            {
-                TrySpawn(ground, enemyPool, ItemType.Enemy);
-            }
-        }
-        // Try to spawn an item or enemy at a random position
-        private Task TrySpawn(GameObject ground, ObjectPool pool, ItemType type)
-        {
-            if (Random.value>0.5f)return Task.CompletedTask;
-            var xpos= SetXPosition(ground);
-            
-           var item = pool.GetFromPool(2);
-            if (item==null)return Task.CompletedTask;
+        public ObjectPool ItemPool => itemPool;
+        public ObjectPool EnemyPool => enemyPool;
 
-            item.SetActive(true);
-            item.transform.SetParent(ground.transform);
+        public void SpawnItem(GameObject ground, bool safeSpawn) => SpawnItems(ground, safeSpawn);
 
-            if (type == ItemType.Enemy)
-            {
-                var data = item.GetComponent<FlyingDamage>().Data;
-                item.transform.position = new Vector3(xpos, ground.transform.position.y + data.ypos);
-            }
-            else
-            {
-                var itemComponent = item.GetComponent<Item>();
-                if (itemComponent == null)
-                {
-                    for (int i = 0; i < item.transform.childCount; i++)
-                    {
-                        item.transform.GetChild(i).gameObject.SetActive(true);
-                    }
-
-                    return Task.CompletedTask;
-                }
-                item.transform.position = new Vector3(xpos, ground.transform.position.y +itemComponent.Data.yPos);
-                item.transform.DOScale(itemComponent.Data.scale, 0.01f);
-            }
-
-            return Task.CompletedTask;
-        }
         // Calculate a random horizontal position on the ground
         private float SetXPosition(GameObject ground)
         {
@@ -84,7 +41,7 @@ using Random = UnityEngine.Random;
             else if (chancePos > 0.7) xpos = ground.transform.position.x - (_spawner.GetWidth(ground) / 2f) + 2; //right
             return xpos;
         }
-public void SpawnItems(GameObject ground, bool safeSpawn)
+    public void SpawnItems(GameObject ground, bool safeSpawn)
     {
         SpawnItem(ground);
 
@@ -106,38 +63,37 @@ public void SpawnItems(GameObject ground, bool safeSpawn)
 
         _lastItemIndex = itemIndex;
 
-        var item = itemPool.GetFromPool(itemIndex);
+        var item = itemPool.RentInactive(itemIndex);
 
         if (item == null)
             return;
 
-        item.SetActive(true);
         item.transform.SetParent(ground.transform);
 
         var itemComponent = item.GetComponent<Item>();
 
         if (itemComponent == null)
         {
-            for (int i = 0; i < item.transform.childCount; i++)
-            {
-                item.transform.GetChild(i).gameObject.SetActive(true);
-            }
+            item.transform.position = new Vector3(SetXPosition(ground), ground.transform.position.y, 0);
+            item.SetActive(true);
+            return;
+        }
 
+        if (itemComponent.Data == null)
+        {
+            itemPool.ReturnToPool(item);
             return;
         }
 
         float xpos = SetXPosition(ground);
-
         item.transform.position = new Vector3(
             xpos,
             ground.transform.position.y + itemComponent.Data.yPos,
             0
         );
 
-        item.transform.DOScale(
-            itemComponent.Data.scale,
-            0.01f
-        );
+        item.transform.localScale = itemComponent.Data.scale;
+        item.SetActive(true);
     }
 
     private void SpawnEnemy(GameObject ground)
@@ -152,24 +108,27 @@ public void SpawnItems(GameObject ground, bool safeSpawn)
 
         _lastEnemyIndex = enemyIndex;
 
-        var enemy = enemyPool.GetFromPool(enemyIndex);
+        var enemy = enemyPool.RentInactive(enemyIndex);
 
         if (enemy == null)
             return;
 
-        enemy.SetActive(true);
         enemy.transform.SetParent(ground.transform);
 
-        if (!enemy.TryGetComponent(out FlyingDamage flyingDamage))
+        if (!enemy.TryGetComponent(out FlyingDamage flyingDamage) || flyingDamage.Data == null)
+        {
+            enemyPool.ReturnToPool(enemy);
             return;
+        }
 
-        float xpos = SetXPosition(ground);
+        float xpos = _spawner.ClearLandingEdge(ground, enemy, SetXPosition(ground));
 
         enemy.transform.position = new Vector3(
             xpos,
             ground.transform.position.y + flyingDamage.Data.ypos,
             0
         );
+        enemy.SetActive(true);
     }
 
     private int GetDifferentIndex(ObjectPool pool, int lastIndex)
@@ -185,8 +144,29 @@ public void SpawnItems(GameObject ground, bool safeSpawn)
         return index;
     }
 
+        public void ReturnSpawnedContent(GameObject ground)
+        {
+            for (int i = ground.transform.childCount - 1; i >= 0; i--)
+            {
+                var child = ground.transform.GetChild(i);
+                if (child.CompareTag("GroundItem"))
+                    continue;
+
+                if (!itemPool.TryReturn(child.gameObject) && !enemyPool.TryReturn(child.gameObject))
+                {
+                    child.DOKill();
+                    child.gameObject.SetActive(false);
+                    child.SetParent(null);
+                }
+            }
+        }
+
         private void ReleaseItem(GameObject obj)
         {
-            itemPool.ReturnToPool(obj);
+            if (!itemPool.TryReturn(obj) && obj != null)
+            {
+                obj.transform.DOKill();
+                obj.SetActive(false);
+            }
         }
     }

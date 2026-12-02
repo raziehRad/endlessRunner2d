@@ -20,8 +20,11 @@ using Random = UnityEngine.Random;
             var first = _spawner.Grounds[0];
             var last = _spawner.Grounds[^1];
 
-            float rightEdge = Camera.main.transform.position.x +
-                              Camera.main.orthographicSize * Camera.main.aspect;
+            var camera = Camera.main;
+            if (camera == null)
+                return;
+
+            float rightEdge = camera.transform.position.x + camera.orthographicSize * camera.aspect;
             if (last.transform.position.x+ _spawner.GetWidth(last)/2 <rightEdge+ _spawner.GetWidth(_spawner.GroundPool.gameObject))
             {
                 float spacing = Random.Range(xSpacing.x, xSpacing.y);

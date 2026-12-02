@@ -9,16 +9,14 @@ public class CharacterSelectHandler : MonoBehaviour
     [SerializeField] private Image characterImage;
     private IReadOnlyList<CharacterData> _characters;
     private int characterIndex;
-    private void Awake()
-    {
-        //_characters = GameManager.Instance.Characters;
-        _characters = GameEvents.OnGetCharacter?.Invoke();
-    }
     private void OnEnable()
     {
-        RefreshCharacter();
+        _characters = GameEvents.OnGetCharacter?.Invoke();
         characterIndex = SaveManager.LoadCharacter();
+        WrapIndex();
+        RefreshCharacter();
     }
+
     public void CliCkRightButton()
     {
         characterIndex++;
@@ -35,6 +33,12 @@ public class CharacterSelectHandler : MonoBehaviour
     // Keep the character index within the available range
     private void WrapIndex()
     {
+        if (_characters == null || _characters.Count == 0)
+        {
+            characterIndex = 0;
+            return;
+        }
+
         if (characterIndex >= _characters.Count)
             characterIndex = 0;
 
@@ -43,12 +47,16 @@ public class CharacterSelectHandler : MonoBehaviour
     }
     public void SelectCharacter()
     {
+        if (_characters == null || _characters.Count == 0 || _characters[characterIndex] == null)
+            return;
+
         SaveManager.SaveCharacter(characterIndex);
         GameEvents.OnSetCharacter?.Invoke();
         gameObject.SetActive(false);
     }
     private void RefreshCharacter()
     {
-        characterImage.sprite = _characters[characterIndex].IdleSprite;
+        if (_characters != null && _characters.Count > 0 && _characters[characterIndex] != null)
+            characterImage.sprite = _characters[characterIndex].IdleSprite;
     }
 }

@@ -29,10 +29,19 @@ using System.Collections.Generic;
          {
              return characters;
          }
+        private void Start() => ApplyCharacter();
+
         private void ApplyCharacter()
         {
-           var characterIndex = SaveManager.LoadCharacter();
+            if (characters == null || characters.Count == 0)
+                return;
+
+            int characterIndex = SaveManager.LoadCharacter();
+            if (characterIndex < 0 || characterIndex >= characters.Count)
+                characterIndex = 0;
             var data = characters[characterIndex];
+            if (data == null)
+                return;
             _spriteRenderer.sprite = data.IdleSprite;
             animator.runtimeAnimatorController = data.animator;
             transform.localScale = Vector3.one * data.scale;

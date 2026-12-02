@@ -5,45 +5,88 @@ using UnityEngine;
     {
         [SerializeField] protected TextMeshProUGUI _bonesTXT;
         
-        // Apply a quick bounce scale animation to a target
-        public void ScaleBounce(Transform _transform)
+        private Sequence notice;
+        private Transform noticeTarget;
+        private bool showingMilestone;
+        private Sequence bounce;
+
+        public void ScaleBounce(Transform target)
         {
-            _transform.DOScale(new Vector3(1.2f, 1.2f, 1f), 0.3f)
-                .SetEase(Ease.OutBack).OnComplete((() => _transform.DOScale(new Vector3(1f, 1f, 1f), 0.2f)
-                    .SetEase(Ease.InOutSine)));
+            if (target == null || !isActiveAndEnabled)
+                return;
+
+            bounce?.Kill();
+            bounce = DOTween.Sequence()
+                .SetLink(target.gameObject)
+                .Append(target.DOScale(new Vector3(1.2f, 1.2f, 1f), 0.3f).SetEase(Ease.OutBack))
+                .Append(target.DOScale(Vector3.one, 0.2f).SetEase(Ease.InOutSine))
+                .OnKill(() => bounce = null);
         }
-        
-        // Animate the bones counter and hide it after the animation
+
+        internal void ShowNotice(TextMeshProUGUI label, string message, bool milestone)
+        {
+            if (label == null || !isActiveAndEnabled)
+                return;
+            if (!milestone && showingMilestone && noticeTarget == label.transform)
+                return;
+
+            label.text = message;
+            BonesScale(label.transform);
+            showingMilestone = milestone;
+        }
+
         public void BonesScale(Transform target)
         {
-            Sequence s = DOTween.Sequence();
+            if (target == null || !isActiveAndEnabled)
+                return;
 
+            StopNotice();
+            noticeTarget = target;
             target.localScale = Vector3.zero;
             target.gameObject.SetActive(true);
 
-            s.Append(target.DOScale(1.2f,0.6f).SetEase(Ease.OutBack))
-                .Append(target.DOScale(1f,0.2f))
+            notice = DOTween.Sequence()
+                .SetLink(target.gameObject)
+                .Append(target.DOScale(1.2f, 0.6f).SetEase(Ease.OutBack))
+                .Append(target.DOScale(1f, 0.2f))
                 .AppendInterval(0.5f)
-                .Append(target.DOScale(0,0.3f).SetEase(Ease.InBack))
-                .OnComplete(()=> target.gameObject.SetActive(false));
-        }
-        public void BonesScale()
-        {
-            Sequence s = DOTween.Sequence();
-
-            _bonesTXT.transform.localScale = Vector3.zero;
-            _bonesTXT.gameObject.SetActive(true);
-
-            s.Append(_bonesTXT.transform.DOScale(new Vector3(1.2f, 1.2f, 1f), 0.6f)
-                    .SetEase(Ease.OutBack)) // بونس نرم و جذاب برای بزرگ شدن
-                .Append(_bonesTXT.transform.DOScale(new Vector3(1f, 1f, 1f), 0.2f)
-                    .SetEase(Ease.InOutSine)) // کمی برگشت ملایم برای حس زنده بودن
-                .AppendInterval(0.5f) // یه مکث کوچیک
-                .Append(_bonesTXT.transform.DOScale(Vector3.zero, 0.3f)
-                    .SetEase(Ease.InBack)) // جمع شدن با حالت bounce معکوس
+                .Append(target.DOScale(0, 0.3f).SetEase(Ease.InBack))
                 .OnComplete(() =>
                 {
-                    _bonesTXT.gameObject.SetActive(false);
+                    if (target != null)
+                        target.gameObject.SetActive(false);
+                })
+                .OnKill(() =>
+                {
+                    notice = null;
+                    noticeTarget = null;
+                    showingMilestone = false;
                 });
-        } 
+        }
+
+        public void BonesScale()
+        {
+            if (_bonesTXT != null)
+                BonesScale(_bonesTXT.transform);
+        }
+
+        internal void CancelNotice(TextMeshProUGUI label)
+        {
+            if (label != null && noticeTarget == label.transform)
+                StopNotice();
+        }
+
+        private void StopNotice()
+        {
+            var target = noticeTarget;
+            notice?.Kill();
+            if (target != null)
+                target.gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            StopNotice();
+            bounce?.Kill();
+        }
     }

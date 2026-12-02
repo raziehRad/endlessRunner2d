@@ -1,17 +1,14 @@
 ﻿using System;
-using System.Collections.Generic;
-using DG.Tweening;
+using System.Threading.Tasks;
 using UnityEngine;
-using DefaultNamespace;
 // Coordinates ground and background systems
 public class GroundManager : MonoBehaviour
 {
-     private GroundSpawner _spawner;
-     private GroundMover _mover;
-     private GroundRecycler _recycler;
-     private BackgroundManager _background;
-     private PlayerSpeed _playerSpeed;
-    
+    private GroundSpawner _spawner;
+    private GroundMover _mover;
+    private GroundRecycler _recycler;
+    private BackgroundManager _background;
+    private bool initializing;
 
     private void Awake()
     {
@@ -19,17 +16,53 @@ public class GroundManager : MonoBehaviour
         _mover = GetComponent<GroundMover>();
         _recycler = GetComponent<GroundRecycler>();
         _background = GetComponent<BackgroundManager>();
-        _playerSpeed = GetComponent<PlayerSpeed>();
     }
 
-     async void Start()
+    private void OnEnable() => GameEvents.OnRetryLoading += Start;
+    private void OnDisable() => GameEvents.OnRetryLoading -= Start;
+
+    private async void Start()
     {
-        await _spawner.GroundPool.WaitUntilReady();
-        _spawner.Initialize();
+        if (initializing || _spawner.Initialized)
+            return;
+
+        initializing = true;
+        try
+        {
+            var itemSpawner = GetComponent<ItemSpawner>();
+            var pools = new[] { _spawner.GroundPool, _background.Pool, itemSpawner.ItemPool, itemSpawner.EnemyPool };
+            var readyTasks = new Task[pools.Length];
+            for (int i = 0; i < pools.Length; i++)
+            {
+                pools[i].RetryIfFailed();
+                readyTasks[i] = pools[i].WaitUntilReady();
+            }
+
+            await Task.WhenAll(readyTasks);
+            if (this == null || !isActiveAndEnabled)
+                return;
+            foreach (var pool in pools)
+                if (!pool.IsReady)
+                    return;
+
+            _spawner.Initialize();
+        }
+        catch (Exception exception)
+        {
+            if (this != null)
+                Debug.LogError($"Could not initialize the run: {exception.Message}", this);
+        }
+        finally
+        {
+            initializing = false;
+        }
     }
 
-    void Update()
+    private void Update()
     {
+        if (HUDGameMenu.State != HUDGameMenu.RunState.Running)
+            return;
+
         _mover.Tick();
         _background.Tick();
         _recycler.Tick();

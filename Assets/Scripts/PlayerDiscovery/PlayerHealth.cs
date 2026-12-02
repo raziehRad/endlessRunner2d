@@ -10,7 +10,7 @@ using UnityEngine;
 
         private void Awake()
         {
-            currentHealth = maxHealth;
+            currentHealth = Mathf.Max(0, maxHealth);
         }
 
         public void SetShield(bool value)
@@ -19,14 +19,15 @@ using UnityEngine;
         }
         public void TakeDamage(int damage)
         {
-            if (isShieldOn) return;
+            if (isShieldOn || currentHealth == 0 || damage <= 0 ||
+                HUDGameMenu.State != HUDGameMenu.RunState.Running)
+                return;
             
-            currentHealth -= damage;
-            AudioManager.instance.Play(SoundType.PlayerDamage);
+            currentHealth = Mathf.Max(0, currentHealth - damage);
+            AudioManager.instance?.Play(SoundType.PlayerDamage);
             GameEvents.OnDamageEffect?.Invoke();
             GameEvents.OnHitEnemy?.Invoke(damage);
             GameEvents.OnHealthChanged?.Invoke(currentHealth);
-            GameEvents.OnCoinChanged?.Invoke(currentHealth);
             if (currentHealth<=0)
             {
                 GameEvents.OnPlayerDied?.Invoke(PlayerState.Die);
@@ -36,10 +37,10 @@ using UnityEngine;
         // Restore the player's health up to the maximum value
         public void Heal(int itemValue)
         {
-            if (currentHealth >= maxHealth) return;
-            currentHealth += itemValue;
-            if (currentHealth>maxHealth)
-                currentHealth = maxHealth;
+            if (currentHealth <= 0 || currentHealth >= maxHealth || itemValue <= 0 ||
+                HUDGameMenu.State != HUDGameMenu.RunState.Running)
+                return;
+            currentHealth += Mathf.Min(itemValue, maxHealth - currentHealth);
             GameEvents.OnHealthChanged?.Invoke(currentHealth);
         }
     }

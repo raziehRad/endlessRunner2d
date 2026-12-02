@@ -12,6 +12,7 @@
         [SerializeField] protected TextMeshProUGUI _bonesTXT;
         private HUDAnimation _HUDAnimate;
         private Tween _healthTween;
+        private int displayedSpeed = int.MinValue;
         private void Awake()
         {
             _HUDAnimate = GetComponent<HUDAnimation>();
@@ -19,13 +20,18 @@
         private void OnDisable()
         {
             _healthTween?.Kill();
+            _healthTween = null;
         }
         public void SetPlayerHealth(int health)
         {
             _healthTween?.Kill();
 
+            var label = _playerHealthtxt;
+            if (label == null || !isActiveAndEnabled)
+                return;
+
             int currentDisplayedHealth = int.TryParse(
-                _playerHealthtxt.text,
+                label.text,
                 out int current
             ) ? current : health;
 
@@ -34,20 +40,23 @@
                 value =>
                 {
                     currentDisplayedHealth = value;
-                    _playerHealthtxt.text = value.ToString();
+                    if (label != null)
+                        label.text = value.ToString();
                 },
                 health,
                 0.4f
-            ).SetEase(Ease.OutQuad);
+            ).SetEase(Ease.OutQuad).SetLink(label.gameObject).OnKill(() => _healthTween = null);
 
           //  _HUDAnimate.ScaleBounce(_playerHealthtxt.transform);
         }
         public void SpeedTxt(float speed)
         {
-           // if (speed==_playerSpeed) return;
-           _bonesTXT.text =(int) speed+"X";
-            _bonesTXT.gameObject.SetActive(true);
-            _HUDAnimate.BonesScale(_bonesTXT.transform);
-            _HUDAnimate. BonesScale();
+            int wholeSpeed = (int)speed;
+            if (wholeSpeed == displayedSpeed)
+                return;
+
+            displayedSpeed = wholeSpeed;
+            if (isActiveAndEnabled && _HUDAnimate != null)
+                _HUDAnimate.ShowNotice(_bonesTXT, wholeSpeed + "X", false);
         }
     }

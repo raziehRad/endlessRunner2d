@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using DefaultNamespace;
+using System.Collections.Generic;
 using UnityEngine;
 
     public class PlayerMovement : MonoBehaviour
@@ -7,13 +8,15 @@ using UnityEngine;
         [SerializeField] private float jumpForce;
         [SerializeField] private GameObject wings;
         private Rigidbody2D rb;
-        private bool isGround;
+        private CapsuleCollider2D bodyCollider;
+        private readonly HashSet<Collider2D> groundContacts = new();
+        private static readonly WaitForFixedUpdate PhysicsStep = new();
+        private const float JumpBufferSeconds = 0.1f;
+        private float jumpRequestedUntil = float.NegativeInfinity;
 
         private Animator _animator;
-        private PlayerStateMachine _playerStateMachine;
-        
+
         private Coroutine _flyingRoutine;
-        private float _originalY;
         private float normalGravity;
 
         [SerializeField] private float flyingSpeed = 4f;
@@ -27,25 +30,42 @@ using UnityEngine;
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            bodyCollider = GetComponent<CapsuleCollider2D>();
             _animator = GetComponent<Animator>();
             normalGravity = rb.gravityScale;
-            _playerStateMachine = GetComponent<PlayerStateMachine>();
         }
         
+        internal float HalfWidth => bodyCollider != null
+            ? Mathf.Abs(transform.lossyScale.x) * bodyCollider.size.x * 0.5f
+            : 0f;
+
+        internal float LandingTime(float rise)
+        {
+            float gravity = -Physics2D.gravity.y * normalGravity;
+            if (rb == null || gravity <= 0f || jumpForce <= 0f)
+                return 0f;
+
+            // Semi-implicit Euler advances velocity before position on each physics tick.
+            float takeoff = jumpForce / rb.mass - gravity * Time.fixedDeltaTime * 0.5f;
+            float discriminant = takeoff * takeoff - 2f * gravity * rise;
+            return takeoff > 0f && discriminant >= 0f
+                ? (takeoff + Mathf.Sqrt(discriminant)) / gravity
+                : 0f;
+        }
+
         public void Tick()
         {
-            if (Input.GetKey(KeyCode.Space))
-            {
-                Jump();
-            }
+            if (HUDGameMenu.State != HUDGameMenu.RunState.Running ||
+                isFlying || groundContacts.Count == 0 || Time.time > jumpRequestedUntil)
+                return;
+
+            Jump(jumpForce);
         }
 
         public void Jump()
         {
-            if (!isGround || isFlying)
-                return;
-            
-            Jump(jumpForce);
+            if (HUDGameMenu.State == HUDGameMenu.RunState.Running && !isFlying)
+                jumpRequestedUntil = Time.time + JumpBufferSeconds;
         }
 
         // Enable or disable the player's flying mode
@@ -58,26 +78,29 @@ using UnityEngine;
             }
             if (enable)
             {
-                _originalY = rb.position.y;
+                float startY = rb.position.y;
 
+                groundContacts.Clear();
+                jumpRequestedUntil = float.NegativeInfinity;
                 isFlying = true;
                 _animator.SetBool(FlyingHash, true);
-                wings.SetActive(true);
+                if (wings != null)
+                    wings.SetActive(true);
 
                 rb.gravityScale = 0f;
                 rb.linearVelocity = Vector2.zero;
 
-                float targetY = _originalY + flyingHeight;
+                float targetY = startY + flyingHeight;
                 _flyingRoutine = StartCoroutine(MoveToHeight(targetY));
             }
             else
             {
                 isFlying = false;
                 _animator.SetBool(FlyingHash, false);
-                wings.SetActive(false);
+                if (wings != null)
+                    wings.SetActive(false);
                 rb.gravityScale = normalGravity;
                 _flyingRoutine = null;
-               // _flyingRoutine = StartCoroutine(ReturnToGround());
             }
         }
         private IEnumerator MoveToHeight(float targetY)
@@ -92,56 +115,52 @@ using UnityEngine;
 
                 rb.MovePosition(new Vector2(rb.position.x, newY));
 
-                yield return new WaitForFixedUpdate();
+                yield return PhysicsStep;
             }
 
             _flyingRoutine = null;
         }
-        private IEnumerator ReturnToGround()
+
+        private void OnCollisionEnter2D(Collision2D other) => UpdateGroundContact(other);
+        private void OnCollisionStay2D(Collision2D other) => UpdateGroundContact(other);
+
+        private void UpdateGroundContact(Collision2D collision)
         {
-            while (Mathf.Abs(rb.position.y - _originalY) > 0.05f)
+            if (isFlying || !collision.collider.CompareTag("Ground"))
+                return;
+
+            for (int i = 0; i < collision.contactCount; i++)
             {
-                float newY = Mathf.MoveTowards(
-                    rb.position.y,
-                    _originalY,
-                    flyingSpeed * Time.fixedDeltaTime
-                );
-
-                rb.MovePosition(new Vector2(rb.position.x, newY));
-
-                yield return new WaitForFixedUpdate();
+                if (collision.GetContact(i).normal.y > 0.5f && rb.linearVelocity.y <= 0.05f)
+                {
+                    if (groundContacts.Add(collision.collider))
+                        _animator.SetBool(JumpHash, false);
+                    return;
+                }
             }
 
-            rb.gravityScale = normalGravity;
-            _flyingRoutine = null;
+            groundContacts.Remove(collision.collider);
         }
-        private void OnCollisionEnter2D(Collision2D other)
-        {
-            if (other.transform.CompareTag("Ground"))
-            {
-                isGround = true;
-                _animator.SetBool(JumpHash,false);
-            }
-        }
+
         private void OnCollisionExit2D(Collision2D other)
         {
-            if (other.transform.CompareTag("Ground"))
-            {
-                isGround = false;
-                _playerStateMachine.ChangeState(PlayerState.Ideal);
-            }
+            groundContacts.Remove(other.collider);
         }
+
         // Apply jump force and trigger the jump animation and sound
         private void Jump(float force)
         {
+            jumpRequestedUntil = float.NegativeInfinity;
+            groundContacts.Clear();
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
             rb.AddForce(Vector2.up * force, ForceMode2D.Impulse);
-            AudioManager.instance.Play(SoundType.Jump);
+            AudioManager.instance?.Play(SoundType.Jump);
             _animator.SetBool(JumpHash, true);
         }
         public void JumpMode(ItemData itemData)
         {
-            if (isFlying) return;
+            if (isFlying || HUDGameMenu.State != HUDGameMenu.RunState.Running)
+                return;
             Jump(itemData.value);
         }
     }

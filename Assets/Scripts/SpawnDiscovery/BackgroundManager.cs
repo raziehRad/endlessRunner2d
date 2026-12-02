@@ -14,15 +14,29 @@ using Random = UnityEngine.Random;
         private readonly List<GameObject> backs = new();
         
         private GroundSpawner _spawner;
+        private float authoredSpeed;
+        private float referenceWorldSpeed;
+        public ObjectPool Pool => backPool;
 
-        private void Start()
+        private void Awake()
         {
             _spawner = GetComponent<GroundSpawner>();
+            authoredSpeed = moveSpeed;
+            referenceWorldSpeed = TryGetComponent(out PlayerSpeed speed) ? speed.StartingSpeed : 0f;
+        }
+
+        private void OnEnable() => GameEvents.OnSpeedChanged += SetWorldSpeed;
+        private void OnDisable() => GameEvents.OnSpeedChanged -= SetWorldSpeed;
+
+        private void SetWorldSpeed(float speed)
+        {
+            if (referenceWorldSpeed > 0f)
+                SetSpeed(authoredSpeed * speed / referenceWorldSpeed);
         }
         // Spawn a background object at the specified position
         public void Spawn(float x, float groundY)
         {
-            var back = backPool.GetFromPool( Random.Range(0, backPool.PrefabCount));
+            var back = backPool.RentInactive(Random.Range(0, backPool.PrefabCount));
             if (back == null) return;
 
             back.transform.position = new Vector3(
@@ -50,8 +64,11 @@ using Random = UnityEngine.Random;
             var first = backs[0];
             var last = backs[^1];
 
-            float rightEdge = Camera.main.transform.position.x +
-                              Camera.main.orthographicSize * Camera.main.aspect;
+            var camera = Camera.main;
+            if (camera == null)
+                return;
+
+            float rightEdge = camera.transform.position.x + camera.orthographicSize * camera.aspect;
 
             if (backPool != null && last.transform.position.x+ _spawner.GetWidth(last)/2 
                 <rightEdge+ _spawner.GetWidth(backPool.gameObject))
@@ -60,10 +77,17 @@ using Random = UnityEngine.Random;
                 float spawnX = last.transform.position.x +_spawner. GetWidth(last) + spacing;
                 float yPos = Random.Range(Yspawning.x, Yspawning.y);
                 
-                first.SetActive(false);
+                backPool.ReturnToPool(first);
                 backs.RemoveAt(0);
                 Spawn(spawnX, yPos);
             }
+        }
+
+        public void Clear()
+        {
+            foreach (var back in backs)
+                backPool.ReturnToPool(back);
+            backs.Clear();
         }
 
         public void SetSpeed(float speed)

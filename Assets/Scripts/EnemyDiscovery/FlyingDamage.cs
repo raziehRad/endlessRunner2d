@@ -6,10 +6,12 @@ using UnityEngine;
 public class FlyingDamage : Enemy
 {
     private float currentHealth;
+    private bool contactedPlayer;
     [SerializeField] private ParticleSystem _deathFX;
     private void OnEnable()
     {
-        currentHealth = Data.health;
+        contactedPlayer = false;
+        currentHealth = Data != null ? Data.health : 0f;
     }
 
     public override void Attack(Player player)
@@ -19,43 +21,40 @@ public class FlyingDamage : Enemy
 
     public override void TakeDamage(int damage)
     {
-        if (currentHealth <= 0)
+        if (contactedPlayer || currentHealth <= 0 || damage <= 0 || HUDGameMenu.State != HUDGameMenu.RunState.Running)
             return;
 
         currentHealth -= damage;
 
         if (currentHealth <= 0)
         {
-            GameEvents.OnScoreChanged?.Invoke(Data.score);
+            int reward = Data.score;
+            Vector3 position = transform.position;
+            gameObject.SetActive(false);
+            GameEvents.OnScoreChanged?.Invoke(reward);
 
             // Spawn death effect independently from the enemy
-            ParticleSystem deathEffect = Instantiate(
-                _deathFX,
-                transform.position,
-                Quaternion.identity
-            );
-
-            deathEffect.Play();
-
-            // Destroy the effect after its particles finish
-            var main = deathEffect.main;
-            Destroy(
-                deathEffect.gameObject,
-                main.duration + main.startLifetime.constantMax
-            );
-            AudioManager.instance.Play(SoundType.enemyDie);
-            currentHealth = Data.health;
-            gameObject.SetActive(false);
+            if (_deathFX != null)
+            {
+                ParticleSystem deathEffect = Instantiate(_deathFX, position, Quaternion.identity);
+                deathEffect.Play();
+                var main = deathEffect.main;
+                Destroy(deathEffect.gameObject, main.duration + main.startLifetime.constantMax);
+            }
+            if (AudioManager.instance != null)
+                AudioManager.instance.Play(SoundType.enemyDie);
         }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         // Attack the player when the flying enemy collides with them.
-        if (other.CompareTag("Player"))
+        if (!contactedPlayer && HUDGameMenu.State == HUDGameMenu.RunState.Running && currentHealth > 0 &&
+            other.CompareTag("Player") && other.TryGetComponent(out Player player))
         {
-            Attack(other.transform.GetComponent<Player>());
+            contactedPlayer = true;
             gameObject.SetActive(false);
+            Attack(player);
         }
     }
 }

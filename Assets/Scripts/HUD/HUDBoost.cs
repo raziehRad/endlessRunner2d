@@ -18,67 +18,51 @@
             _HUDAnimate = GetComponent<HUDAnimation>();
         }
 
-        internal void FlyingBoosted(float itemDuration)
-        {
-            StartCoroutine(FlyingCoroutine(itemDuration));
-        }
-        internal void PowerUpBoosted(float itemDuration)
-        {
-            StartCoroutine(PowerUpCoroutine(itemDuration));
-        }
-        internal void ShieldBoosted(float itemDuration)
-        {
-            StartCoroutine(ShieldCoroutine(itemDuration));
-        }
-       private  IEnumerator ShieldCoroutine(float itemDuration)
-        {
-            shieldTimerImage.gameObject.SetActive(true);
-            float timer = itemDuration;
+        internal void FlyingBoosted(float itemDuration) => StartTimer(flyingTimerImage, itemDuration);
+        internal void PowerUpBoosted(float itemDuration) => StartTimer(powerUpTimerImage, itemDuration);
+        internal void ShieldBoosted(float itemDuration) => StartTimer(shieldTimerImage, itemDuration);
 
-            while (timer > 0)
+        private void StartTimer(Image image, float duration)
+        {
+            if (image != null && isActiveAndEnabled && duration > 0f)
+                StartCoroutine(ShowTimer(image, duration));
+        }
+
+        private static IEnumerator ShowTimer(Image image, float duration)
+        {
+            image.gameObject.SetActive(true);
+            float remaining = duration;
+            while (remaining > 0 && image != null)
             {
-                timer -= Time.deltaTime;
-
-                shieldTimerImage.fillAmount = timer / itemDuration;
-
+                remaining -= Time.deltaTime;
+                image.fillAmount = remaining / duration;
                 yield return null;
             }
-            shieldTimerImage.gameObject.SetActive(false);
+
+            Hide(image);
         }
-       private IEnumerator PowerUpCoroutine(float itemDuration)
+
+        private static void Hide(Image image)
         {
-            powerUpTimerImage.gameObject.SetActive(true);
-            float timer = itemDuration;
-
-            while (timer > 0)
-            {
-                timer -= Time.deltaTime;
-
-                powerUpTimerImage.fillAmount = timer / itemDuration;
-
-                yield return null;
-            }
-            powerUpTimerImage.gameObject.SetActive(false);
+            if (image != null)
+                image.gameObject.SetActive(false);
         }
-       private IEnumerator FlyingCoroutine(float itemDuration)
+
+        private void OnDisable()
         {
-            flyingTimerImage.gameObject.SetActive(true);
-            float timer = itemDuration;
-
-            while (timer > 0)
-            {
-                timer -= Time.deltaTime;
-
-                flyingTimerImage.fillAmount = timer / itemDuration;
-
-                yield return null;
-            }
-            flyingTimerImage.gameObject.SetActive(false);
+            StopAllCoroutines();
+            Hide(shieldTimerImage);
+            Hide(powerUpTimerImage);
+            Hide(flyingTimerImage);
         }
+
         internal void SwitchBoosted(bool isBoosted)
         {
+            if (_boostedItem == null || !isActiveAndEnabled)
+                return;
+
             _boostedItem.gameObject.SetActive(isBoosted);
-            if (isBoosted)
+            if (isBoosted && _HUDAnimate != null)
                 _HUDAnimate.ScaleBounce(_boostedItem.transform);
         }
     }

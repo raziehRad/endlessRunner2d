@@ -3109,11 +3109,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   baseSpeed: 5
   speedPerLevel: 0.5
+  pointsPerLevel: 50
+  minSpeed: 5
+  maxSpeed: 15
+  penaltyPerHit: 0.5
+  maximumPenalty: 1.5
+  recoverySeconds: 3
   coinsPerLevel: 10
   speedIncreasePercent: 1
   scorePerSpeedIncrease: 10
-  minSpeed: 5
-  maxSpeed: 15
   damageThreshold: 10
 --- !u!1 &434015767
 GameObject:
@@ -6623,10 +6627,10 @@ RectTransform:
   - {fileID: 126971765}
   m_Father: {fileID: 949038882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 701, y: -1462}
-  m_SizeDelta: {x: 262.7, y: 262.7}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -350, y: 350}
+  m_SizeDelta: {x: 262.69995, y: 262.69995}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &925661081
 MonoBehaviour:
@@ -11443,10 +11447,10 @@ RectTransform:
   - {fileID: 1247955788}
   m_Father: {fileID: 949038882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -728, y: -1462}
-  m_SizeDelta: {x: 262.7, y: 262.7}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 350, y: 350}
+  m_SizeDelta: {x: 262.7, y: 262.69995}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2123575311
 MonoBehaviour:

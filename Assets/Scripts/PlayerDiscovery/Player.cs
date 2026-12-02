@@ -21,6 +21,8 @@ public class Player : MonoBehaviour
     void Update()
     {
         _stateMachine.Tick();
+        if (Input.GetKeyDown(KeyCode.Space))
+            _movement.Jump();
     }
 
     void FixedUpdate()

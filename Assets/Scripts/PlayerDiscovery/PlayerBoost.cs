@@ -22,6 +22,9 @@ using UnityEngine;
         // Activate a boost and manage its duration
         public void EnableBoost(BoostType boostType, ItemData item = null)
         {
+            if (HUDGameMenu.State != HUDGameMenu.RunState.Running)
+                return;
+
             if (item == null)
             {
                 Debug.LogError("ItemData is null.");
@@ -73,6 +76,22 @@ using UnityEngine;
                     break;
             }
         }
+        public void ResetBoosts()
+        {
+            StopAllCoroutines();
+            if (isFlyingOn)
+                movement.SetFlyingMode(false, 0);
+            if (isShieldOn)
+            {
+                _playerHealth.SetShield(false);
+                shieldObject.SetActive(false);
+            }
+            if (isPowerUpOn)
+                weapon.SetPowerUp(weapon.Data, false);
+
+            isFlyingOn = isShieldOn = isPowerUpOn = false;
+        }
+
         // Run a boost for a specific duration
         private IEnumerator RunBoost(float duration, Action onStart, Action onEnd)
         {

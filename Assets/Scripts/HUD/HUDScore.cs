@@ -18,92 +18,60 @@
         private void OnDisable()
         {
             _scoreTween?.Kill();
+            _scoreTween = null;
+            if (_HUDAnimate != null)
+                _HUDAnimate.CancelNotice(_bonesTXT);
         }
-    /*    public void SetPlayerScore(int score)
-        {
-            AddScore(score);
-            _playerScoretxt.text = _playerScore.ToString();
-            CheckPrize(_playerScore);
-        }*/
         public void SetPlayerScore(int score)
         {
-            int previousScore = _playerScore;
-
-            AddScore(score);
-
-            _scoreTween?.Kill();
-
-            _scoreTween = DOTween.To(
-                () => previousScore,
-                value =>
-                {
-                    _playerScoretxt.text = value.ToString();
-                },
-                _playerScore,
-                0.5f
-            ).SetEase(Ease.OutQuad);
-
-            CheckPrize(_playerScore);
+            GameEvents.OnScoreChanged?.Invoke(score);
         }
+
+        public void DisplayRunScore(int score)
+        {
+            int previousScore = _playerScore;
+            _playerScore = score;
+            _scoreTween?.Kill();
+            _scoreTween = null;
+
+            var label = _playerScoretxt;
+            if (label != null && isActiveAndEnabled)
+            {
+                int displayedScore = int.TryParse(label.text, out int visible) ? visible : previousScore;
+                _scoreTween = DOTween.To(() => displayedScore, value =>
+                {
+                    displayedScore = value;
+                    if (label != null)
+                        label.text = value.ToString();
+                }, score, 0.5f).SetEase(Ease.OutQuad).SetLink(label.gameObject)
+                    .OnKill(() => _scoreTween = null);
+            }
+
+            if (score / 10000 > previousScore / 10000)
+                ShowMilestone("Legend");
+            else if (score / 1000 > previousScore / 1000)
+                ShowMilestone(" you're on fire");
+            else if (score / 100 > previousScore / 100)
+                ShowMilestone("go on");
+        }
+
         public void SetScore(int amount)
         {
+            _scoreTween?.Kill();
             _playerScore = amount;
-            _playerScoretxt.text = _playerScore.ToString();
-            SaveManager.SaveHighScore(_playerScore);
+            _scoreTween = null;
+            if (_playerScoretxt != null)
+                _playerScoretxt.text = amount.ToString();
         }
-        private void AddScore(int amount)
-        {
-            _playerScore += amount;
-            var highScore= SaveManager.LoadHighScore();
-            if (_playerScore > highScore)
-            {
-                highScore = _playerScore;
-                SaveManager.SaveHighScore(highScore);
-                //  Debug.Log("New HighScore Saved: " + highScore);
-                //FirebaseAnalytics.Instance.LogLevelComplete(highScore);
-            }
-        }
-        
-        // Display a reward message at specific score milestones
-        private void CheckPrize(int score)
-        {
-            if (score%100==0)
-            {
-                _bonesTXT.text = "go on";
-                _bonesTXT.gameObject.SetActive(true);
-                _HUDAnimate. BonesScale();
-            }
 
-            if (score %1000==0)
-            {
-                _bonesTXT.text =" you're on fire";
-                _bonesTXT.gameObject.SetActive(true);
-                _HUDAnimate .BonesScale();
-            }
-
-            if (score % 10000 == 0)
-            {
-                _bonesTXT.text = "Legend";
-                _bonesTXT.gameObject.SetActive(true);
-                _HUDAnimate.BonesScale();
-            }
-            _HUDAnimate.BonesScale(_bonesTXT.transform);
-        }
-        private void SaveScore()
+        private void ShowMilestone(string message)
         {
-            var highScore= SaveManager.LoadHighScore();
-            if (_playerScore>highScore)
-            {
-                //PlayerPrefs.SetInt("Highscore",_playerScore);
-               // _highScoreTxt.text = _playerScore.ToString();
-                // FirebaseAnalytics.Instance.LogLevelComplete(highScore);
-            }
+            if (isActiveAndEnabled && _HUDAnimate != null)
+                _HUDAnimate.ShowNotice(_bonesTXT, message, true);
         }
+
         public void SaveData(int reward)
         {
-            var highscore = SaveManager.LoadHighScore();
-            highscore += reward;
-            // PlayerPrefs.SetInt("Highscore", highscore);
-            //_highScoreTxt.text = highscore.ToString();
+            // Retained for compatibility with the dormant reward UI.
         }
     }
