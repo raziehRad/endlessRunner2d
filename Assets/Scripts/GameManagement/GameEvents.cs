@@ -24,7 +24,7 @@
         public static Action<ItemData,Collider2D> OnItemCollected;
         public static Action OnSetCharacter;
         public static Action<GameObject> OnReleaseItem;
-        public static Action OnHitEnemy;
+        public static Action<int> OnHitEnemy;
         public static Action<int> OnSpeedAddCoin;
         public static Func<IReadOnlyList<CharacterData>> OnGetCharacter;
         public static Action OnStartGame;

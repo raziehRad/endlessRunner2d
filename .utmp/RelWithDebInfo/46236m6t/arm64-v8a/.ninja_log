@@ -1,23 +1,23 @@
 # ninja log v5
-14	13546	8151597519765360	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	d6e73e6e17f3ceed
-397	3964	8151597424650337	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	cd36e1397655daae
-165	11216	8151597496422727	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	2cc5be6d5a2cd904
-3971	4812	8151597433382055	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libswappywrapper.so	3084341ca51ec26b
-217	12234	8151597506490287	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	1637adf64ac12dfc
-97	11450	8151597498398891	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d0e122272bf8ff39
-71	12392	8151597508099066	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	4436e56469430516
-145	11600	8151597500145488	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	f59f241943d2273c
-119	11606	8151597500140433	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	43d5e6d3ff2d4d9a
-189	13034	8151597515533512	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e7b9f2c23cbaf09
-13549	14757	8151597525648138	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libgame.so	fb6813f97ed55964
-164	1040	8152404978640414	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	cd36e1397655daae
-1040	1532	8152404983633878	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libswappywrapper.so	3084341ca51ec26b
-136	2513	8152404993413329	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	2cc5be6d5a2cd904
-110	2620	8152404994481099	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	f59f241943d2273c
-73	2628	8152404994551621	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d0e122272bf8ff39
-84	2687	8152404995157387	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	43d5e6d3ff2d4d9a
-148	2767	8152404996007311	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	1637adf64ac12dfc
-99	2888	8152404997144133	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	4436e56469430516
-123	3152	8152404999867959	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e7b9f2c23cbaf09
-13	3452	8152405002786186	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	d6e73e6e17f3ceed
-3452	3626	8152405004595426	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libgame.so	fb6813f97ed55964
+15	3935	8158360890925993	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	d6e73e6e17f3ceed
+158	993	8158360861425342	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	cd36e1397655daae
+126	3189	8158360883327431	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	2cc5be6d5a2cd904
+994	1778	8158360869268762	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libswappywrapper.so	3084341ca51ec26b
+149	3420	8158360885710399	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	1637adf64ac12dfc
+113	3288	8158360884352478	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d0e122272bf8ff39
+69	3506	8158360886636017	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	4436e56469430516
+134	3279	8158360884301719	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	f59f241943d2273c
+104	3364	8158360885131577	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	43d5e6d3ff2d4d9a
+141	3775	8158360889357502	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e7b9f2c23cbaf09
+3935	4117	8158360892670792	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libgame.so	fb6813f97ed55964
+168	605	8158371028321597	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	cd36e1397655daae
+610	920	8158371031350346	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libswappywrapper.so	3084341ca51ec26b
+33	1744	8158371039584347	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d0e122272bf8ff39
+48	1766	8158371039815262	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	43d5e6d3ff2d4d9a
+69	1805	8158371040245356	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	2cc5be6d5a2cd904
+109	1964	8158371041821168	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	f59f241943d2273c
+17	2115	8158371043277191	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	4436e56469430516
+149	2117	8158371043302744	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	1637adf64ac12dfc
+87	2575	8158371047984026	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7e7b9f2c23cbaf09
+5	2664	8158371048866719	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	d6e73e6e17f3ceed
+2665	2873	8158371050980221	E:/unity  hope/endless runner 2d/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/46236m6t/obj/arm64-v8a/libgame.so	fb6813f97ed55964

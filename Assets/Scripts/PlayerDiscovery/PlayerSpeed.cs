@@ -7,11 +7,16 @@ using UnityEngine;
         [SerializeField] private float baseSpeed = 5f;
         [SerializeField] private float speedPerLevel = 0.5f;
         [SerializeField] private int coinsPerLevel = 10;
+        [SerializeField] private float speedIncreasePercent = 1f;
+        [SerializeField] private int scorePerSpeedIncrease = 10;
         [SerializeField] private float minSpeed = 5f;
         [SerializeField] private float maxSpeed = 15f;
         private int coinCount;
         private int speedLevel;
-
+        [Header("Damage Settings")]
+        [SerializeField] private int damageThreshold = 10;
+        private int totalScore;
+        private float currentSpeed;
         private void OnEnable()
         {
             GameEvents.OnHitEnemy += HitEnemy;
@@ -24,35 +29,37 @@ using UnityEngine;
         }
         private void Start()
         {
+            currentSpeed = baseSpeed;
             UpdateSpeed();
         }
         // Increase the speed level based on collected coins
-        private void AddCoin(int amount = 1)
+        private void AddCoin(int amount)
         {
-            coinCount += amount;
+            if (amount <= 0)
+                return;
 
-            int maxLevel = Mathf.FloorToInt(
-                (maxSpeed - baseSpeed) / speedPerLevel
-            );
+            totalScore += amount;
 
-            speedLevel = Mathf.Min(
-                coinCount / coinsPerLevel,
-                maxLevel
-            );
+            float increaseSteps = (float)amount / scorePerSpeedIncrease;
+            float multiplier = 1f + speedIncreasePercent / 100f;
+
+            currentSpeed *= Mathf.Pow(multiplier, increaseSteps);
+            currentSpeed = Mathf.Min(currentSpeed, maxSpeed);
 
             UpdateSpeed();
         }
-        private void HitEnemy()
+        private void HitEnemy(int damage)
         {
-            speedLevel = Mathf.Max(0, speedLevel - 1);
-            var coincount = speedLevel * coinsPerLevel;
+            if (totalScore < damageThreshold)
+                return;
+
+            currentSpeed -= damage;
+            currentSpeed = Mathf.Max(currentSpeed, minSpeed);
 
             UpdateSpeed();
         }
    private void UpdateSpeed()
         {
-            float speed = baseSpeed + speedLevel * speedPerLevel;
-            speed = Mathf.Clamp(speed, minSpeed, maxSpeed);
-            GameEvents.OnSpeedChanged?.Invoke((int)speed);
+            GameEvents.OnSpeedChanged?.Invoke(currentSpeed);
         }
     }

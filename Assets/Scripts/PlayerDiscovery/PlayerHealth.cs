@@ -24,7 +24,7 @@ using UnityEngine;
             currentHealth -= damage;
             AudioManager.instance.Play(SoundType.PlayerDamage);
             GameEvents.OnDamageEffect?.Invoke();
-            GameEvents.OnHitEnemy?.Invoke();
+            GameEvents.OnHitEnemy?.Invoke(damage);
             GameEvents.OnHealthChanged?.Invoke(currentHealth);
             GameEvents.OnCoinChanged?.Invoke(currentHealth);
             if (currentHealth<=0)
